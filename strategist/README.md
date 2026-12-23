@@ -24,6 +24,8 @@ The number of segments and the recharge time follow your level, job points and s
 | `//strategist off` | Hide it |
 | `//strategist reset` | Put it back at its starting place |
 
+`//strat` works as a short form of `//strategist`.
+
 Drag the counter with the mouse to move it. Its place and the on / off setting are kept per character in `data/`.
 
 It only reads your job, buffs and ability recasts through Windower. It sends nothing to the game.

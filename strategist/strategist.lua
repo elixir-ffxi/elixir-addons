@@ -6,13 +6,13 @@ bar that fills as the next charge comes back, with the time above the book.
 Under Tabula Rasa the counter smokes and its lit parts pulse. Drag it to move
 it; the place is kept per character in data/char_<name>.xml.
 
-In game: //strategist on | off | reset | help
+In game: //strategist (or //strat) on | off | reset | help
 ]]
 
 _addon.name = 'Strategist'
 _addon.author = 'Rob Shelnutt'
 _addon.version = '1.0.0'
-_addon.commands = {'strategist'}
+_addon.commands = {'strategist', 'strat'}
 
 local config = require('config')
 local texts = require('texts')
@@ -92,6 +92,6 @@ windower.register_event('addon command', function(cmd)
     box:reset_pos()
     say('back at its default place')
   else
-    say('//strategist on | off | reset (drag the counter to move it)')
+    say('//strategist (or //strat) on | off | reset (drag the counter to move it)')
   end
 end)
