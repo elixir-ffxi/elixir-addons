@@ -10,7 +10,7 @@ In game: //strategist on | off | reset | help
 ]]
 
 _addon.name = 'Strategist'
-_addon.author = 'Elixir'
+_addon.author = 'Rob Shelnutt'
 _addon.version = '1.0.0'
 _addon.commands = {'strategist'}
 

@@ -14,7 +14,7 @@ In game: //vananav on | off | style a | style b | size <px> | reset | status | h
 ]]
 
 _addon.name = 'VanaNav'
-_addon.author = 'Elixir'
+_addon.author = 'Rob Shelnutt'
 _addon.version = '1.0.0'
 _addon.commands = {'vananav', 'vnav'}
 

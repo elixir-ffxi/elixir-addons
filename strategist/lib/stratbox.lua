@@ -58,6 +58,9 @@ M.HOT_PAD = 12              -- the margin round a pulsing segment's image (build
 M.TEXT_RGB = {247, 248, 250}
 M.FULL_RGB = M.TEXT_RGB
 M.INFINITY = '\226\136\158' -- the infinity sign (UTF-8), shown for the time under Tabula Rasa
+-- The time's font size, and the infinity sign's: it is a low, small glyph, so it
+-- is drawn larger and INFINITY_DY higher to weigh the same as the time.
+M.TEXT_SIZE, M.INFINITY_SIZE, M.INFINITY_DY = 11, 16, -9
 -- The time's drop shadow: black copies under it, this far right and down.
 -- Each has its own opacity and an outline `spread` thick; the wide faint ones
 -- under the narrow one make a soft edge. Widest first.
@@ -261,7 +264,7 @@ function Box:_make()
       flags = {draggable = false, bold = false, italic = false, right = false, bottom = false},
       padding = 0,
       text = {
-        font = 'Segoe UI', fonts = {'Segoe UI', 'Arial'}, size = 11,
+        font = 'Segoe UI', fonts = {'Segoe UI', 'Arial'}, size = M.TEXT_SIZE,
         alpha = a, red = r, green = g, blue = b,
         stroke = {width = stroke, alpha = stroke_a, red = 0, green = 0, blue = 0},
       },
@@ -421,7 +424,12 @@ function Box:_draw(v)
   local txt = v.tabula and M.INFINITY or M.time_text(v.next)
   if txt ~= self.text_value then
     self.text_value = txt
-    for _, t in ipairs(self.shadow) do t:text(txt) end
+    local size = txt == M.INFINITY and M.INFINITY_SIZE or M.TEXT_SIZE
+    for _, t in ipairs(self.shadow) do
+      t:size(size)
+      t:text(txt)
+    end
+    self.text:size(size)
     self.text:text(txt)
   end
   local rgb = v.next > 0 and M.TEXT_RGB or M.FULL_RGB
@@ -430,7 +438,7 @@ function Box:_draw(v)
     self.text:color(rgb[1], rgb[2], rgb[3])
   end
   local ok, tw = pcall(self.text.extents, self.text)
-  local tx, ty = x + M.text_x(#txt, ok and tw or nil), y + M.TEXT_Y
+  local tx, ty = x + M.text_x(#txt, ok and tw or nil), y + M.TEXT_Y + (txt == M.INFINITY and M.INFINITY_DY or 0)
   for _, t in ipairs(self.shadow) do
     t:pos(tx + M.SHADOW_DX, ty + M.SHADOW_DY)
     t:show()
@@ -573,6 +581,7 @@ local function self_test()
   }
   local text = {txt = '', vis = false}
   function text:text(s) self.txt = s end
+  function text:size(n) self.sz = n end
   function text:show() self.vis = true end
   function text:hide() self.vis = false end
   function text:pos(x, y) self.x, self.y = x, y end
@@ -628,7 +637,7 @@ local function self_test()
   b:frame()
   check(P('aura3').a == 255 and P('aura2').a == 0 and P('aura4').a == 0, 'only the one frame shows')
   check(P('hbar_l').vis and P('hbar_l').tex == 'a/strat_hbar_dark_l.png' and P('hbar_l').x == P('bar_l').x + M.GLOW - M.HOT_PAD and P('hbar_r').x == P('bar_r').x and P('hbar_m').w == P('bar_m').w, 'the bar glows with them')
-  check(text.txt == M.INFINITY, 'the time reads as the infinity sign')
+  check(text.txt == M.INFINITY and text.sz == M.INFINITY_SIZE and text.y == 200 + M.TEXT_Y + M.INFINITY_DY, 'the time reads as the infinity sign, larger and higher')
   check(P('hot5').vis and P('hot5').tex == 'a/strat_hot_5_dark.png' and P('hot5').x == P('seg5').x - 6 and P('hot5').a > 0, 'and the lit segments glow')
   view = {max = 5, have = 5, next = 0, per = 33, arts = 'dark'}
   now = now + M.AURA_FADE
